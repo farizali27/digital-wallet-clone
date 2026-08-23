@@ -38,4 +38,19 @@ export const auth = betterAuth({
     }),
     nextCookies()
   ],
+  databaseHooks: {
+    user: {
+      create: {
+        after: async(user) => {
+          await prisma.balance.create({
+            data: {
+              userId: user.id,
+              amount: 0,
+              locked: 0
+            }
+          })
+        }
+      }
+    }
+  }
 });

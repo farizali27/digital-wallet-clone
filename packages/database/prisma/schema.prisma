@@ -25,6 +25,8 @@ model User {
 
   phoneNumber         String?
   phoneNumberVerified Boolean?
+  Balance Balance?
+  OnRampTransaction OnRampTransaction[]
 
   @@unique([email])
   @@map("user")
@@ -79,4 +81,29 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Balance {
+  id Int @id @default(autoincrement())
+  userId String @unique
+  amount Int
+  locked Int
+  user User @relation(fields: [userId], references: [id])
+}
+
+model OnRampTransaction {
+  id String @id @default(uuid(7)) @db.Uuid
+  userId String
+  provider String
+  token String @unique
+  amount Int
+  startTime DateTime
+  status OnRampStatus
+  user User @relation(fields: [userId], references: [id])
+}
+
+enum OnRampStatus {
+  Success
+  Failure
+  Processing
 }
