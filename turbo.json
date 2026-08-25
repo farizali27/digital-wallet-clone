@@ -6,6 +6,7 @@
     "build": {
       "dependsOn": ["^build", "^db:generate"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": ["BETTER_AUTH_SECRET", "DATABASE_URL", "BETTER_AUTH_URL"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "lint": {
