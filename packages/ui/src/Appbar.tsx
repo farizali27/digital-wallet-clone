@@ -1,25 +1,13 @@
 "use client"
 import { Button } from "./button";
-import { useRouter } from "next/navigation"
 
 interface AppbarProps {
   user?: { name?: string | null };
   onSignoutAction: () => Promise<void>;
-  onLoginAction?: () => void | Promise<void>; // custom login handler (e.g. OAuth)
-  loginHref?: string; // fallback: route-based login
+  onLoginAction: () => void | Promise<void>; // custom login handler (e.g. OAuth)
 }
 
-export const Appbar = ({ user, onSignoutAction, onLoginAction, loginHref = "/login" }: AppbarProps) => {
-  const router = useRouter();
-
-  const handleLogin = () => {
-    if (onLoginAction) {
-      onLoginAction();
-    } else {
-      router.push(loginHref);
-    }
-  };
-
+export const Appbar = ({ user, onSignoutAction, onLoginAction }: AppbarProps) => {
   return (
     <header className="w-full border-b border-gray-200 bg-white">
       <div className="flex h-16 items-center justify-between px-6">
@@ -27,7 +15,7 @@ export const Appbar = ({ user, onSignoutAction, onLoginAction, loginHref = "/log
           PayFlow
         </div>
         <div className="flex items-center gap-4">
-          <Button onClick={user ? () => onSignoutAction() : handleLogin}>
+          <Button onClick={user ? onSignoutAction : onLoginAction}>
             {user ? "Logout" : "Login"}
           </Button>
         </div>
