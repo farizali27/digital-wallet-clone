@@ -1,7 +1,8 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
-  "globalEnv": ["DATABASE_URL"], 
+  "globalEnv": ["DATABASE_URL", "PORT", "MOCK_BANK_SECRET"], 
+  "globalDependencies": [".env"],
   "tasks": {
     "build": {
       "dependsOn": ["^build", "^db:generate"],

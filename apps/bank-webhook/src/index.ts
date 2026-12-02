@@ -54,13 +54,14 @@ app.post("/", async (req, res) => {
     })
 
     return res.status(200).json({ message: "Captured" })
-  } catch (e: any) {
-    console.error(e);
-    if (e.message === "Transaction not found") {
-      return res.status(404).json({ message: e.message })
+  } catch (e) {
+    const message = e instanceof Error ? e.message : String(e);
+    console.error(message);
+    if (message === "Transaction not found") {
+      return res.status(404).json({ message: message })
     }
-    if (e.message === "Transaction state mismatch" || e.message === "Amoung mismatch") {
-      return res.status(400).json({ message: e.message })
+    if (message === "Transaction state mismatch" || message === "Amoung mismatch") {
+      return res.status(400).json({ message: message })
     }
     return res.status(500).json({ message: "Internal Server Error" });
   }
