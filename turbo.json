@@ -1,20 +1,20 @@
 {
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
-  "globalEnv": ["DATABASE_URL", "PORT", "MOCK_BANK_SECRET"], 
-  "globalDependencies": [".env"],
+  "globalEnv": ["DATABASE_URL"],
   "tasks": {
     "build": {
       "dependsOn": ["^build", "^db:generate"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "env": ["BETTER_AUTH_SECRET", "DATABASE_URL", "BETTER_AUTH_URL"],
+      "env": ["NEXT_PUBLIC_*", "USER_APP_URL", "MOCK_BANK_API_URL", "BETTER_AUTH_URL"],
+      "passThroughEnv": ["MOCK_BANK_API_KEY", "MOCK_BANK_SECRET", "BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**", "!.next/dev/**"]
     },
     "lint": {
-      "dependsOn": ["^lint"]
+      "dependsOn": ["^lint", "^db:generate"]
     },
     "check-types": {
-      "dependsOn": ["^check-types"]
+      "dependsOn": ["^check-types", "^db:generate"]
     },
     "dev": {
       "dependsOn": ["^db:generate"], 
