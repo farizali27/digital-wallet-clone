@@ -21,8 +21,8 @@ The bank is simulated, so **no real money moves**. The interesting part is every
 | `bank-webhook` | Express | Receives payment results from the bank and credits wallets |
 | `mock-bank-api` | Express | Simulates a bank: registers payments, delays, sends webhooks, occasionally fails |
 | `mock-bank-frontend` | Next.js | The bank-hosted "confirm payment" page users are redirected to |
-| `withdrawal-sweeper` | Node worker | _(Phase 2)_ Processes user withdrawals from a BullMQ queue |
-| `settlement-sweeper` | Node cron | _(Phase 2)_ Batches merchant payments into settlements every 2 days |
+| `withdrawal-sweeper` | Node worker | Processes user withdrawals from a BullMQ queue |
+| `settlement-sweeper` | Node cron | Batches merchant payments into settlements every 2 days |
 
 **Why separate services?** The webhook handler is inbound and reactive (the bank calls us, we must answer fast). The sweepers are outbound and proactive (we decide when to call the bank, and the call may be slow or flaky). Keeping them apart means a slow bank call can never block incoming webhooks, and each can be deployed and scaled independently.
 
@@ -51,33 +51,6 @@ packages/
 
 ## Core flows
 
-### On-ramp (bank to wallet)
-
-```mermaid
-sequenceDiagram
-  participant U as User
-  participant A as user-app
-  participant B as mock-bank-api
-  participant F as mock-bank-frontend
-  participant W as bank-webhook
-  participant D as Postgres
-
-  U->>A: Add money (amount)
-  A->>D: Insert OnRampTransaction (Processing, token)
-  A->>B: POST /payments (token, amount, API key)
-  B-->>A: paymentUrl
-  A-->>U: Redirect to bank page
-  U->>F: Open /pay?token=...
-  F->>B: GET /payments/:token (amount comes from the bank)
-  U->>F: Confirm
-  F->>B: POST /payments/:token/confirm
-  B->>B: Simulated delay or failure
-  B->>W: POST webhook (secret header)
-  W->>D: Lock row, verify, credit balance, mark Success
-  W-->>B: 200
-  B-->>F: redirectUrl
-  F-->>U: Redirect back to user-app
-```
 
 Key points:
 - The **token** is generated server-side and ties a webhook to exactly one payment attempt.
@@ -92,10 +65,10 @@ One database transaction: debit the sender, credit the receiver, insert a `PeerT
 ### Merchant QR payment
 The merchant's static QR encodes their merchant ID. The user scans it (or opens the equivalent `/pay?merchantId=...` URL), enters an amount, and one transaction debits the user and inserts a `MerchantPayment`. The merchant's balance is derived from those rows (see below).
 
-### Withdrawal (wallet to bank) _(Phase 2)_
+### Withdrawal (wallet to bank)
 The request returns immediately. A `WithdrawalRequest` row is created and funds move from `Balance.amount` to `Balance.locked` in the same transaction. A BullMQ job (with `jobId` equal to the row's `id`) calls the bank, using the row `id` as the idempotency key. Retries and backoff are handled by BullMQ.
 
-### Merchant settlement _(Phase 2)_
+### Merchant settlement
 A cron job runs every two days. In one transaction it stamps all of a merchant's unsettled payments with a new `settlementId` and inserts a `Settlement` with their sum. It then pays the bank using the settlement `id` as the idempotency key.
 
 ---
@@ -209,7 +182,7 @@ Even if application code has a bug, the database refuses to let a balance go neg
 ### Prerequisites
 - Node.js 20.6+
 - PostgreSQL
-- Redis _(Phase 2 only)_
+- Redis
 
 ### Setup
 
